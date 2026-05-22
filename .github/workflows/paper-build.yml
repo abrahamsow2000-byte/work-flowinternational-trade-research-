@@ -1,0 +1,44 @@
+name: Build Research Paper
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
+    - name: Install dependencies
+      run: |
+        pip install pandas numpy jupyter nbconvert
+
+    - name: Run data analysis
+      run: |
+        python 04-data/code/analysis_script.py
+
+    - name: Generate paper draft
+      run: |
+        jupyter nbconvert --to markdown 05-analysis/preliminary_analysis.ipynb
+
+    - name: Upload results
+      uses: actions/upload-artifact@v3
+      with:
+        name: paper-outputs
+        path: 05-analysis/
+
+    - name: Generate PDF (optional)
+      if: github.event_name == 'push'
+      run: |
+        pandoc 06-draft/full_manuscript.md -o 07-final/paper.pdf
+      shell: bash
